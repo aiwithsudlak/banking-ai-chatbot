@@ -1,3 +1,11 @@
+# Secrets
+.env
+
+# Python bytecode (one rule is enough—it matches at any directory depth)
+__pycache__/
+*.py[cod]
+
+# Project data & docs
 agent-docs/
 .data/
 data/
