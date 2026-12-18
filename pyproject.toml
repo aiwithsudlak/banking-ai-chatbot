@@ -7,7 +7,16 @@ authors = [
     { name = "aiwithsudlak", email = "aiwithsudlak@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "dotenv>=0.9.9",
+    "fastapi>=0.168.3",
+    "groq>=1.7.0",
+    "ipykernel>=7.4.0",
+    "langchain-core>=1.9.5",
+    "langchain-openai>=1.8.11",
+    "langgraph>=1.3.5",
+    "uvicorn>=0.58.0",
+]
 
 [project.scripts]
 banking-ai-chatbot = "banking_ai_chatbot:main"

@@ -1,0 +1,3 @@
+The failure means pytest cannot see banking_chatbot on Python’s import path. Since the project uses a src/ layout, the most reliable fix is to make setuptools’ package discovery explicit and add an import check to CI.
+
+I checked the scaffold: its pyproject.toml already explicitly configures setuptools to discover packages under src/. The CI workflow now forces a fresh project install and verifies the import before running tests.
