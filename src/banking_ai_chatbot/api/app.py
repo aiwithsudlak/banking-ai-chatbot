@@ -1,11 +1,13 @@
 from uuid import uuid4
 from fastapi import FastAPI, HTTPException, Response
 from dotenv import load_dotenv
+from langchain_core.runnables import RunnableConfig
 
 from ..schemas.schema import ChatRequest, ChatResponse
 from ..agents.chat_agent import agent
 
 load_dotenv()
+
 
 app = FastAPI(title="LangGraph Groq Chatbot API")
 
@@ -26,10 +28,7 @@ async def chat_endpoint(payload: ChatRequest, response: Response) -> ChatRespons
     # 3. Attach the request UUID to the HTTP response headers for easy debugging
     response.headers["X-Request-ID"] = str(req_id)
 
-    config = {
-        "configurable": {"thread_id": str(active_session)},
-        "metadata": {"request_id": str(req_id)},
-    }
+    config: RunnableConfig = {"configurable": {"thread_id": str(active_session)}}
 
     try:
         raw_output = await agent.ainvoke(payload, config=config)
