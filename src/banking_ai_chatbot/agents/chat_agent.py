@@ -1,4 +1,3 @@
-from uuid import uuid4
 from dotenv import load_dotenv
 
 from langchain_core.messages import HumanMessage
