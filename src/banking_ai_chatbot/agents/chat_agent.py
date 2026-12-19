@@ -1,3 +1,5 @@
+import logging
+
 from dotenv import load_dotenv
 
 from langchain_core.messages import HumanMessage
@@ -8,12 +10,17 @@ from langgraph.checkpoint.memory import InMemorySaver
 from ..llm.llm import create_llm
 from ..schemas.schema import ChatRequest, ChatState, ChatResponse
 
+from langsmith import traceable
+
+
 load_dotenv()
+logger = logging.getLogger(__name__)
 
 llm = create_llm()
 
 
 # 1. Node function: reads ChatState, calls LLM, updates state for ChatResponse
+@traceable
 def chat_node(state: ChatState, config: RunnableConfig) -> dict:
     configurable = config.get("configurable", {})
     metadata = config.get("metadata", {})
@@ -21,7 +28,7 @@ def chat_node(state: ChatState, config: RunnableConfig) -> dict:
     thread_id = configurable.get("thread_id")
     request_id = metadata.get("request_id")
 
-    print(f"[TRACE] session_id={thread_id} | request_id={request_id}")
+    logger.info("Chat request session_id=%s request_id=%s", thread_id, request_id)
 
     # Combine prior memory with the new incoming message
     conversation = state.messages + [HumanMessage(content=state.message)]
@@ -47,6 +54,7 @@ builder.add_edge("chat_node", END)
 
 # 3. Compile Agent with In-Memory Checkpointer
 memory = InMemorySaver()
+
 agent = builder.compile(checkpointer=memory)
 
 

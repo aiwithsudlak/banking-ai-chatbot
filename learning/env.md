@@ -22,3 +22,5 @@ npm run dev
 
 
 uv run uvicorn banking_ai_chatbot.api.app:app --app-dir src --reload --port 8002
+
+uv run uvicorn banking_ai_chatbot.chat_service.app:app --app-dir src --reload --port 8001
