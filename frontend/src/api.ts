@@ -2,6 +2,7 @@ export type ChatResponse = {
   request_id: string;
   session_id: string;
   reply: string;
+  options: string[];
 };
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') ?? '';
@@ -17,29 +18,21 @@ export class ChatApiError extends Error {
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
 export async function sendChatMessage(
   message: string,
   sessionId: string | null,
 ): Promise<ChatResponse> {
-  const body = sessionId ? { message, session_id: sessionId } : { message };
   const response = await fetch(`${API_BASE_URL}/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify({
+      message,
+      ...(sessionId ? { session_id: sessionId } : {}),
+    }),
   });
 
-  let data: unknown;
-  try {
-    data = await response.json();
-  } catch {
-    data = null;
-  }
-
   const requestId = response.headers.get('X-Request-ID');
+  const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     throw new ChatApiError(
       `The chat service returned HTTP ${response.status}.`,
@@ -49,10 +42,17 @@ export async function sendChatMessage(
   }
 
   if (
-    !isRecord(data) ||
+    typeof data !== 'object' ||
+    data === null ||
+    !('request_id' in data) ||
     typeof data.request_id !== 'string' ||
+    !('session_id' in data) ||
     typeof data.session_id !== 'string' ||
-    typeof data.reply !== 'string'
+    !('reply' in data) ||
+    typeof data.reply !== 'string' ||
+    !('options' in data) ||
+    !Array.isArray(data.options) ||
+    !data.options.every((option) => typeof option === 'string')
   ) {
     throw new ChatApiError(
       'The chat service returned an unexpected response.',
@@ -65,5 +65,6 @@ export async function sendChatMessage(
     request_id: data.request_id,
     session_id: data.session_id,
     reply: data.reply,
+    options: data.options,
   };
 }

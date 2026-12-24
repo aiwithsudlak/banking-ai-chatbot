@@ -1,7 +1,9 @@
-"""Minimal package foundation for the banking chatbot MVP."""
+"""Banking chatbot demo package."""
 
 __version__ = "0.1.0"
 
 
 def main() -> None:
-    print("Banking chatbot starter is ready.")
+    from .cli import main as run_cli
+
+    run_cli()

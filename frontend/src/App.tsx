@@ -3,11 +3,21 @@ import {
   ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, Banknote, BarChart3,
   BriefcaseBusiness, ChevronDown, ChevronRight, CircleHelp, CreditCard,
   Globe2, Headphones, Menu, MessageCircle, PiggyBank, ShieldCheck,
-  Smartphone, Sparkles, Wallet, X,
+  RotateCcw, Smartphone, Sparkles, Wallet, X,
 } from 'lucide-react';
 import { ChatApiError, sendChatMessage } from './api';
 
-type ChatMessage = { role: 'bot' | 'user'; text: string; options?: string[] };
+type ChatMessage = {
+  role: 'bot' | 'user';
+  text: string;
+  options?: string[];
+};
+
+const welcomeMessage: ChatMessage = {
+  role: 'bot',
+  text: 'Welcome to Lala Bank. Do you agree to the chat terms?',
+  options: ['Agree', "I don't agree"],
+};
 
 const navItems = [
   { label: 'Personal', links: ['Everyday banking', 'Savings accounts', 'Fixed deposits', 'Cards'] },
@@ -46,9 +56,7 @@ function App() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: 'bot', text: 'Hello! I’m Lala, your Lala Bank virtual assistant. What can I help you with today?', options: ['Accounts and balances', 'Cards and payments', 'Loans', 'Internet banking', 'Talk to support'] },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([welcomeMessage]);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -58,13 +66,23 @@ function App() {
   async function askAssistant(question: string) {
     const clean = question.trim();
     if (!clean || busy) return;
-    setMessages((current) => [...current, { role: 'user', text: clean }]);
+    setMessages((current) => [
+      ...current,
+      { role: 'user', text: clean },
+    ]);
     setInput('');
     setBusy(true);
     try {
       const data = await sendChatMessage(clean, sessionId);
       setSessionId(data.session_id);
-      setMessages((current) => [...current, { role: 'bot', text: data.reply }]);
+      setMessages((current) => [
+        ...current,
+        {
+          role: 'bot',
+          text: data.reply,
+          options: data.options,
+        },
+      ]);
     } catch (error) {
       const requestReference =
         error instanceof ChatApiError && error.requestId
@@ -79,11 +97,13 @@ function App() {
     }
   }
 
+  function startNewChat() {
+    setSessionId(null);
+    setInput('');
+    setMessages([welcomeMessage]);
+  }
+
   function chooseOption(option: string) {
-    if (option === 'Main menu') {
-      setMessages((current) => [...current, { role: 'bot', text: 'What would you like help with?', options: ['Accounts and balances', 'Cards and payments', 'Loans', 'Internet banking', 'Talk to support'] }]);
-      return;
-    }
     void askAssistant(option);
   }
 
@@ -140,14 +160,88 @@ function App() {
 
         <section className="feature-band" id="about"><div className="feature-inner section-shell"><div className="feature-visual"><div className="feature-circle"><div className="feature-plant plant-a" /><div className="feature-plant plant-b" /><div className="feature-sun" /><div className="feature-word">YOUR<br /><i>PACE.</i></div></div><span className="feature-stamp">MADE FOR<br />REAL LIFE</span></div><div className="feature-copy"><div className="eyebrow"><span /> A BANKING PARTNER, NOT JUST AN APP</div><h2>Money is personal.<br /><em>Banking should be too.</em></h2><p>We believe good banking starts with listening. Lala Bank is a concept built around clear choices, helpful guidance and a calmer digital experience.</p><a href="#support" className="button button-lime">See how we can help <ArrowRight size={16} /></a></div></div></section>
 
-        <section className="section-shell quick-section" id="digital"><div className="quick-heading"><div><div className="eyebrow dark-eyebrow">A GOOD PLACE TO START</div><h2>What can we help<br />you <em>with today?</em></h2></div><a href="#support" className="text-link">Visit help centre <ArrowUpRight size={15} /></a></div><div className="quick-grid">{quickLinks.map(({ icon: Icon, title, desc }) => <button className="quick-link" key={title} onClick={() => { setChatOpen(true); void askAssistant(title); }}><span className="quick-icon"><Icon size={21} /></span><span className="quick-text"><b>{title}</b><small>{desc}</small></span><ChevronRight className="quick-chevron" size={19} /></button>)}</div></section>
+        <section className="section-shell quick-section" id="digital"><div className="quick-heading"><div><div className="eyebrow dark-eyebrow">A GOOD PLACE TO START</div><h2>What can we help<br />you <em>with today?</em></h2></div><a href="#support" className="text-link">Visit help centre <ArrowUpRight size={15} /></a></div><div className="quick-grid">{quickLinks.map(({ icon: Icon, title, desc }) =>         <button className="quick-link" key={title} onClick={() => setChatOpen(true)}><span className="quick-icon"><Icon size={21} /></span><span className="quick-text"><b>{title}</b><small>{desc}</small></span><ChevronRight className="quick-chevron" size={19} /></button>)}</div></section>
 
         <section className="support-band" id="support"><div className="section-shell support-inner"><div><div className="eyebrow"><span /> WE'RE HERE TO HELP</div><h2>Questions happen.<br /><em>We're all ears.</em></h2><p>Explore common banking topics or start a conversation with our virtual assistant.</p></div><div className="support-actions"><button className="button button-lime" onClick={() => setChatOpen(true)}>Chat with Lala <MessageCircle size={16} /></button><a className="support-secondary" href="mailto:hello@lalabank.example">Contact support <ArrowUpRight size={15} /></a></div></div></section>
       </main>
 
       <footer className="footer"><div className="section-shell"><div className="footer-main"><div className="footer-brand-col"><Brand /><p>Banking that moves with you.<br />A little more human, every day.</p><span className="concept-label">CONCEPT WEBSITE · NOT A REAL BANK</span></div><div className="footer-col"><b>Explore</b><a href="#services">Accounts</a><a href="#services">Savings</a><a href="#services">Cards</a><a href="#services">Loans</a></div><div className="footer-col"><b>Ways to bank</b><a href="#digital">Digital banking</a><a href="#digital">Mobile experience</a><a href="#support">Help centre</a><a href="#support">Contact us</a></div><div className="footer-col"><b>Important information</b><a href="#footer-note">Privacy notice</a><a href="#footer-note">Terms of use</a><a href="#footer-note">Security</a><a href="#footer-note">Accessibility</a></div><div className="footer-contact"><span>LET'S TALK</span><a href="mailto:hello@lalabank.example">hello@lalabank.example <ArrowUpRight size={14} /></a><small>Support details shown are illustrative.</small></div></div><div className="footer-bottom" id="footer-note"><span>© 2026 Lala Bank concept. All rights reserved.</span><span>This is a demonstration frontend. No real banking services are offered.</span><span className="footer-made">MADE WITH CARE <Sparkles size={13} /></span></div></div></footer>
       <button className="chat-launcher" aria-label="Open Lala assistant" onClick={() => setChatOpen(true)}><MessageCircle size={21} /><span>Chat with Lala</span><i /></button>
-      {chatOpen && <div className="chat-panel" role="dialog" aria-label="Lala virtual assistant"><div className="chat-header"><div className="chat-avatar">L</div><div><b>Lala assistant</b><small><i /> Here to help · Demo</small></div><button aria-label="Close chat" onClick={() => setChatOpen(false)}><X size={19} /></button></div><div className="chat-messages">{messages.map((message, index) => <div className={`message-row ${message.role}`} key={`${index}-${message.text}`}><div className="message-bubble">{message.text}</div>{message.options && <div className="chat-options">{message.options.map((option) => <button key={option} onClick={() => chooseOption(option)}>{option}<ChevronRight size={14} /></button>)}</div>}</div>)}{busy && <div className="message-row bot"><div className="message-bubble typing">Lala is typing<span> · · ·</span></div></div>}<div ref={chatEndRef} /></div><form className="chat-input" onSubmit={(event) => { event.preventDefault(); void askAssistant(input); }}><input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Type your question..." aria-label="Type your question" /><button type="submit" disabled={!input.trim() || busy} aria-label="Send message"><ArrowRight size={18} /></button></form><div className="chat-disclaimer">Please don't share passwords, PINs, OTPs or account details.</div></div>}
+      {chatOpen && (
+        <div className="chat-panel" role="dialog" aria-label="Lala virtual assistant">
+          <div className="chat-header">
+            <div className="chat-avatar">L</div>
+            <div className="chat-identity">
+              <b>Lala Bank assistant</b>
+              <small><i /> Demo · not a real bank</small>
+            </div>
+            <button
+              aria-label="Start a new chat"
+              title="New chat"
+              onClick={startNewChat}
+              disabled={busy}
+            >
+              <RotateCcw size={16} />
+            </button>
+            <button
+              aria-label="Close chat"
+              onClick={() => setChatOpen(false)}
+            >
+              <X size={19} />
+            </button>
+          </div>
+          <div className="chat-messages">
+            {messages.map((message, index) => (
+              <div
+                className={`message-row ${message.role}`}
+                key={`${index}-${message.text}`}
+              >
+                <div className="message-bubble">{message.text}</div>
+                {message.options && index === messages.length - 1 && (
+                  <div className="chat-options">
+                    {message.options.map((option) => (
+                      <button
+                        key={option}
+                        onClick={() => chooseOption(option)}
+                        disabled={busy}
+                      >
+                        {option}<ChevronRight size={14} />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+            {busy && (
+              <div className="message-row bot">
+                <div className="message-bubble typing">Lala is typing<span> · · ·</span></div>
+              </div>
+            )}
+            <div ref={chatEndRef} />
+          </div>
+          <form
+            className="chat-input"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void askAssistant(input);
+            }}
+          >
+            <input
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              placeholder="Type your question..."
+              aria-label="Type your question"
+              maxLength={4000}
+            />
+            <button type="submit" disabled={!input.trim() || busy} aria-label="Send message">
+              <ArrowRight size={18} />
+            </button>
+          </form>
+          <div className="chat-disclaimer">
+            Demo with sample content. Don’t enter personal or account details.
+          </div>
+        </div>
+      )}
     </div>
   );
 }

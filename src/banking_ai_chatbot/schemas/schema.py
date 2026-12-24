@@ -1,24 +1,16 @@
-from typing import Annotated, Optional
+from typing import Annotated
 from uuid import UUID, uuid4
+
 from pydantic import BaseModel, Field
-from langchain_core.messages import BaseMessage
-from langgraph.graph.message import add_messages
 
 
 class ChatRequest(BaseModel):
-    message: str
-    session_id: Optional[UUID] = None
-
-
-class ChatState(BaseModel):
-    # Holds incoming fields + full message history
-    message: str = ""
-    session_id: Optional[UUID] = None
-    messages: Annotated[list[BaseMessage], add_messages] = []
-    reply: str = ""
+    message: Annotated[str, Field(min_length=1, max_length=4000)]
+    session_id: UUID | None = None
 
 
 class ChatResponse(BaseModel):
     request_id: UUID = Field(default_factory=uuid4)
     session_id: UUID
     reply: str
+    options: list[str] = Field(default_factory=list)

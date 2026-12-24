@@ -1,15 +1,19 @@
-# Secrets
+# Local configuration and environments
 .env
-
-# Python bytecode (one rule is enough—it matches at any directory depth)
+.venv/
+.data/
 __pycache__/
 *.py[cod]
 
-# Project data & docs
-agent-docs/
-.data/
+# V1 does not keep model, dataset, or legacy project assets here.
+artifacts/
 data/
-
+agent-docs/
 learning/
-
-data/qdrant/
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.mypy_cache/

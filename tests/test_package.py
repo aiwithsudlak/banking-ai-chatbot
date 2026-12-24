@@ -6,6 +6,9 @@ def test_package_version() -> None:
 
 
 def test_main(capsys) -> None:
-    main()
+    try:
+        main()
+    except SystemExit as exc:
+        assert exc.code == 2
     captured = capsys.readouterr()
-    assert captured.out.strip() == "Banking chatbot starter is ready."
+    assert "usage: banking-ai-chatbot" in captured.err

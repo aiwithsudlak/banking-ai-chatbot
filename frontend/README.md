@@ -1,6 +1,12 @@
-# Lala Bank frontend
+# Lala Bank website and chatbot — V1
 
-A responsive React + Vite + TypeScript concept frontend for the Lala Bank banking-chatbot project. It uses original Lala Bank branding and placeholder product content; it does not reproduce HSBC branding or proprietary copy.
+A responsive React + Vite + TypeScript concept website with the deterministic
+Lala Bank V1 chatbot in its floating chat widget.
+
+The chatbot offers 187 fixed menu choices across 25 menus, including payments,
+international transfers, accounts, loans, cards, online banking, statements,
+and security. It only provides predefined banking guidance; it cannot access
+accounts, complete transactions, or answer unrelated questions.
 
 ## Run locally
 
@@ -22,23 +28,20 @@ npm run preview
 
 ## Chatbot API integration
 
-The chat widget sends `POST /chat` with JSON matching the FastAPI `ChatRequest`:
+The frontend sends `POST /chat` with:
 
 ```json
-{"message":"How do I check my balance?"}
+{"message":"Agree"}
 ```
 
-After the first successful response, it includes the returned `session_id` in
-subsequent requests so the backend can continue the same conversation. The
-FastAPI response contains `request_id`, `session_id`, and `reply`. The frontend
-uses the `reply` field and shows a visible error if the API request fails.
-For a separate backend origin, set `VITE_API_BASE_URL` in the frontend build
-environment; leave it unset to use Vite's local `/chat` proxy.
+Each response includes the `session_id`, `reply`, and available `options`; the
+UI sends the session ID on later turns. V1 session state is held in memory by
+the API process and resets when it restarts.
 
-Start the backend from the repository root:
+Start the API from the repository root:
 
 ```bash
-uv run uvicorn banking_ai_chatbot.api.app:app --reload --host 127.0.0.1 --port 8002
+uv run uvicorn banking_ai_chatbot.api.app:app --app-dir src --reload --host 127.0.0.1 --port 8000
 ```
 
 In another terminal, start the frontend from `frontend/`:
@@ -47,25 +50,8 @@ In another terminal, start the frontend from `frontend/`:
 npm run dev
 ```
 
-Vite proxies `/chat` to `http://127.0.0.1:8002` by default. Override the
-backend URL with `VITE_API_PROXY_TARGET` when starting Vite, for example:
+Vite proxies `/chat` to `http://127.0.0.1:8000` by default. Set
+`VITE_API_PROXY_TARGET` to use another backend URL.
 
-```bash
-VITE_API_PROXY_TARGET=http://127.0.0.1:8001 npm run dev
-```
-
-The widget does not invent a response when the API fails; it displays an error
-instead. It never displays or fabricates account balances and warns users not
-to share passwords, PINs or OTPs.
-
-See [the detailed FastAPI integration guide](../fastapi_integration.md) for
-the API contract, CORS and deployment options, session behavior, and error
-handling.
-
-## Before public launch
-
-- Replace illustrative email address and placeholder support/legal links.
-- Review [the FastAPI integration guide](../fastapi_integration.md) before
-  deploying the frontend and API together.
-- Have legal/compliance review the brand, product descriptions, privacy notice and disclaimers.
-- Add real authentication only through a secure, reviewed identity flow. Never authenticate a customer based only on a chat selection.
+The widget displays a visible error if the API request fails. It does not
+connect to a model, customer database, or banking tool.
