@@ -1,35 +1,73 @@
-# Lala Bank chatbot — V1
+# Lala Bank Multi-Version Chatbot
 
-V1 is a deterministic, rule-based demo with 187 fixed menu choices across 25
-menus. It covers payments, international transfers, personal details, account
-opening, loans, cards, digital banking, statements, and additional topics.
-Unsupported questions are not answered, and account-specific requests are
-directed to official secure channels.
+This monorepo contains a shared website frontend and three independently
+deployable chatbot implementations.
 
-V1 uses no LLM, external API provider, agent, tool, customer database, or
-persistent conversation storage. Session state lives in process memory and
-resets when the API restarts. Do not enter personal or account details.
+```text
+banking-ai-chatbot/
+├── frontend/                 # Shared React website and version selector
+├── versions/
+│   ├── v1/                   # Deterministic rule-based chatbot
+│   ├── v2/                   # Future prompt + Groq API implementation
+│   └── v3/                   # Future agent + tools implementation
+├── infrastructure/
+│   └── docker-compose.yml    # Local/development multi-version deployment
+└── .github/workflows/ci.yml
+```
 
-## Run locally
+## Version switching
 
-Start the API:
+The frontend sends requests to version-specific API paths:
+
+- `POST /api/v1/chat`
+- `POST /api/v2/chat`
+- `POST /api/v3/chat`
+
+Switching versions starts a new version-scoped conversation. V1 uses
+process-local sessions; V2 and V3 remain placeholders until implemented.
+
+## Run V1 locally
+
+Start V1:
 
 ```sh
+cd versions/v1
+uv sync --locked --all-groups
 uv run uvicorn banking_ai_chatbot.api.app:app --app-dir src --reload --port 8000
 ```
 
-In another terminal, start the frontend:
+Start the shared frontend:
 
 ```sh
 cd frontend
+npm install
 npm run dev
 ```
 
-The frontend guides users through consent and customer status, then offers
-nested topic and subtopic menus. It does not collect credentials or claim to
-authenticate users. Its default `/chat` proxy targets the local API on port
-8000.
+Open `http://localhost:5173`.
 
-The previous full project snapshot is preserved outside this V1 worktree at
-`../banking-ai-chatbot-v1-archive`. V2 and V3 will be organized separately
-when those versions are built.
+## Run all containers locally
+
+```sh
+docker compose -f infrastructure/docker-compose.yml up --build
+```
+
+Open `http://localhost:8080`. V2 and V3 are intentionally not implemented
+and return a clear 503 response.
+
+## Validation
+
+From `versions/v1`:
+
+```sh
+uv run pytest
+uv run ruff check .
+uv run mypy src
+```
+
+From `frontend`:
+
+```sh
+npm ci
+npm run build
+```

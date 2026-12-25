@@ -1,0 +1,42 @@
+services:
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      chatbot-v1:
+        condition: service_healthy
+      chatbot-v2:
+        condition: service_healthy
+      chatbot-v3:
+        condition: service_healthy
+
+  chatbot-v1:
+    build:
+      context: ../versions/v1
+      dockerfile: Dockerfile.backend
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  chatbot-v2:
+    build:
+      context: ../versions/v2
+      dockerfile: Dockerfile
+    expose:
+      - "8000"
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    restart: unless-stopped
+
+  chatbot-v3:
+    build:
+      context: ../versions/v3
+      dockerfile: Dockerfile
+    expose:
+      - "8000"
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    restart: unless-stopped

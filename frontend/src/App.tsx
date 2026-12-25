@@ -5,7 +5,7 @@ import {
   Globe2, Headphones, Menu, MessageCircle, PiggyBank, ShieldCheck,
   RotateCcw, Smartphone, Sparkles, Wallet, X,
 } from 'lucide-react';
-import { ChatApiError, sendChatMessage } from './api';
+import { ChatApiError, ChatVersion, sendChatMessage } from './api';
 
 type ChatMessage = {
   role: 'bot' | 'user';
@@ -55,6 +55,7 @@ function App() {
   const [chatOpen, setChatOpen] = useState(false);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [chatVersion, setChatVersion] = useState<ChatVersion>('v1');
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([welcomeMessage]);
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -73,7 +74,7 @@ function App() {
     setInput('');
     setBusy(true);
     try {
-      const data = await sendChatMessage(clean, sessionId);
+      const data = await sendChatMessage(clean, sessionId, chatVersion);
       setSessionId(data.session_id);
       setMessages((current) => [
         ...current,
@@ -100,6 +101,13 @@ function App() {
   function startNewChat() {
     setSessionId(null);
     setInput('');
+    setMessages([welcomeMessage]);
+  }
+
+  function changeChatVersion(version: ChatVersion) {
+    if (version === chatVersion || busy) return;
+    setChatVersion(version);
+    setSessionId(null);
     setMessages([welcomeMessage]);
   }
 
@@ -175,6 +183,21 @@ function App() {
               <b>Lala Bank assistant</b>
               <small><i /> Demo · not a real bank</small>
             </div>
+            <label className="chat-version-select">
+              <span>Version</span>
+              <select
+                aria-label="Chatbot version"
+                value={chatVersion}
+                disabled={busy}
+                onChange={(event) =>
+                  changeChatVersion(event.target.value as ChatVersion)
+                }
+              >
+                <option value="v1">V1 · Basic</option>
+                <option value="v2">V2 · Prompt</option>
+                <option value="v3">V3 · Agent</option>
+              </select>
+            </label>
             <button
               aria-label="Start a new chat"
               title="New chat"

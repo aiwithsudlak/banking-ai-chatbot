@@ -5,6 +5,8 @@ export type ChatResponse = {
   options: string[];
 };
 
+export type ChatVersion = 'v1' | 'v2' | 'v3';
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') ?? '';
 
 export class ChatApiError extends Error {
@@ -21,8 +23,9 @@ export class ChatApiError extends Error {
 export async function sendChatMessage(
   message: string,
   sessionId: string | null,
+  version: ChatVersion = 'v1',
 ): Promise<ChatResponse> {
-  const response = await fetch(`${API_BASE_URL}/chat`, {
+  const response = await fetch(`${API_BASE_URL}/api/${version}/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
