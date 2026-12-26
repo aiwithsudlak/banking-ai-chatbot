@@ -1,0 +1,56 @@
+[project]
+name = "lala-chatbot-v3"
+version = "0.1.0"
+description = "Development scaffold for the Lala Bank agent chatbot V3"
+readme = "README.md"
+authors = [
+    { name = "aiwithsudlak", email = "aiwithsudlak@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168.5",
+    "httpx>=0.28.1",
+    "langchain-core>=1.2.1",
+    "langchain-openai>=1.2.1",
+    "langgraph>=1.0.2",
+    "markdown-it-py>=3.0.0",
+    "python-dotenv>=1.0.1",
+    "qdrant-client>=1.20.1",
+    "sentence-transformers>=5.2.2",
+    "torch>=2.2.0",
+    "transformers>=4.56.2",
+    "uvicorn>=0.58.0",
+]
+
+[project.scripts]
+lala-chatbot-v3 = "lala_chatbot_v3.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+
+[tool.ruff]
+extend-exclude = [
+    "src/lala_chatbot_v3/__init__ copy.py",
+    "src/lala_chatbot_v3/rag copy",
+    "src/lala_chatbot_v3/schemas copy",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }

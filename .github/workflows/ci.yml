@@ -41,6 +41,35 @@ jobs:
         working-directory: versions/v1
         run: uv run --locked mypy src
 
+      - name: Install V2 test dependencies
+        working-directory: versions/v2
+        run: uv sync --locked --only-group dev --no-install-project
+
+      - name: Test V2 API
+        working-directory: versions/v2
+        run: uv run --locked --no-sync pytest
+
+      - name: Lint V2 API
+        working-directory: versions/v2
+        run: >-
+          uv run --locked --no-sync ruff check
+          src/lala_chatbot_v2/app.py
+          src/lala_chatbot_v2/llm/llm.py
+          src/lala_chatbot_v2/schemas/api.py
+          tests/test_app.py
+
+      - name: Install V3 test dependencies
+        working-directory: versions/v3
+        run: uv sync --locked --all-groups --no-install-project
+
+      - name: Test V3 RAG agent
+        working-directory: versions/v3
+        run: uv run --locked --no-sync pytest
+
+      - name: Lint V3 backend
+        working-directory: versions/v3
+        run: uv run --locked --no-sync ruff check src tests
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:

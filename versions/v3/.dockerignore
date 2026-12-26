@@ -1,0 +1,12 @@
+.env
+.env.*
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.git/
+src/lala_chatbot_v3/data/
+src/lala_chatbot_v3/__init__ copy.py
+src/lala_chatbot_v3/rag copy/
+src/lala_chatbot_v3/schemas copy/
+**/*.py[cod]

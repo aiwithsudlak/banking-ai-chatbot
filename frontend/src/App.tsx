@@ -5,12 +5,13 @@ import {
   Globe2, Headphones, Menu, MessageCircle, PiggyBank, ShieldCheck,
   RotateCcw, Smartphone, Sparkles, Wallet, X,
 } from 'lucide-react';
-import { ChatApiError, ChatVersion, sendChatMessage } from './api';
+import { ChatApiError, ChatCitation, ChatVersion, sendChatMessage } from './api';
 
 type ChatMessage = {
   role: 'bot' | 'user';
   text: string;
   options?: string[];
+  citations?: ChatCitation[];
 };
 
 const welcomeMessage: ChatMessage = {
@@ -82,16 +83,21 @@ function App() {
           role: 'bot',
           text: data.reply,
           options: data.options,
+          citations: data.citations,
         },
       ]);
     } catch (error) {
+      const errorMessage =
+        error instanceof ChatApiError
+          ? `${error.message} (HTTP ${error.status}).`
+          : "I couldn't get a response from the chat service. Please try again in a moment.";
       const requestReference =
         error instanceof ChatApiError && error.requestId
           ? ` Reference: ${error.requestId}.`
           : '';
       setMessages((current) => [...current, {
         role: 'bot',
-        text: `I couldn't get a response from the chat service. Please try again in a moment.${requestReference}`,
+        text: `${errorMessage}${requestReference}`,
       }]);
     } finally {
       setBusy(false);
@@ -220,6 +226,17 @@ function App() {
                 key={`${index}-${message.text}`}
               >
                 <div className="message-bubble">{message.text}</div>
+                {message.citations && message.citations.length > 0 && (
+                  <div className="chat-citations">
+                    <b>Sources</b>
+                    {message.citations.map((citation) => (
+                      <span key={`${citation.source}-${citation.section ?? ''}`}>
+                        {citation.source}
+                        {citation.section ? ` · ${citation.section}` : ''}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 {message.options && index === messages.length - 1 && (
                   <div className="chat-options">
                     {message.options.map((option) => (

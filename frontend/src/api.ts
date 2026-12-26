@@ -1,8 +1,15 @@
+export type ChatCitation = {
+  source: string;
+  section?: string | null;
+  score?: number | null;
+};
+
 export type ChatResponse = {
   request_id: string;
   session_id: string;
   reply: string;
   options: string[];
+  citations: ChatCitation[];
 };
 
 export type ChatVersion = 'v1' | 'v2' | 'v3';
@@ -37,8 +44,15 @@ export async function sendChatMessage(
   const requestId = response.headers.get('X-Request-ID');
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
+    const detail =
+      typeof data === 'object' &&
+      data !== null &&
+      'detail' in data &&
+      typeof data.detail === 'string'
+        ? data.detail
+        : `The chat service returned HTTP ${response.status}.`;
     throw new ChatApiError(
-      `The chat service returned HTTP ${response.status}.`,
+      detail,
       response.status,
       requestId,
     );
@@ -64,10 +78,38 @@ export async function sendChatMessage(
     );
   }
 
+  const citations: ChatCitation[] = [];
+  if ('citations' in data) {
+    if (
+      !Array.isArray(data.citations) ||
+      !data.citations.every(
+        (citation) =>
+          typeof citation === 'object' &&
+          citation !== null &&
+          'source' in citation &&
+          typeof citation.source === 'string' &&
+          (!('section' in citation) ||
+            citation.section === null ||
+            typeof citation.section === 'string') &&
+          (!('score' in citation) ||
+            citation.score === null ||
+            typeof citation.score === 'number'),
+      )
+    ) {
+      throw new ChatApiError(
+        'The chat service returned invalid citations.',
+        response.status,
+        requestId,
+      );
+    }
+    citations.push(...data.citations);
+  }
+
   return {
     request_id: data.request_id,
     session_id: data.session_id,
     reply: data.reply,
     options: data.options,
+    citations,
   };
 }

@@ -38,5 +38,34 @@ services:
     expose:
       - "8000"
     environment:
-      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      CHAT_SERVICE_URL: http://chatbot-v3-agent:8001
+    depends_on:
+      chatbot-v3-agent:
+        condition: service_healthy
     restart: unless-stopped
+
+  chatbot-v3-agent:
+    build:
+      context: ../versions/v3
+      dockerfile: Dockerfile
+    command:
+      - uvicorn
+      - lala_chatbot_v3.chat_service.app:app
+      - --app-dir
+      - src
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8001"
+    expose:
+      - "8001"
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      LALA_V3_DATA_DIR: /app/data
+      PORT: "8001"
+    volumes:
+      - chatbot-v3-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  chatbot-v3-data:
