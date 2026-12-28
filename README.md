@@ -124,12 +124,26 @@ VITE_API_V3_PROXY_TARGET=http://127.0.0.1:8003 npm run dev -- --host 127.0.0.1
 
 ## Run all containers locally
 
+Create or update the repository-root `.env` file and add your Groq API key:
+
+```dotenv
+GROQ_API_KEY=your-groq-api-key
+```
+
+Keep this key private and do not commit `.env`. The same key is used by V2 and
+V3. Docker Compose will report a configuration error if it is missing.
+
+From the repository root, build and start the complete stack:
+
 ```sh
-GROQ_API_KEY=your-key docker compose -f infrastructure/docker-compose.yml up --build
+docker compose -f infrastructure/docker-compose.yml up --build
 ```
 
 Open `http://localhost:8080`. The V3 agent indexes the policy documents into
-its persistent local Qdrant volume on startup.
+its persistent local Qdrant volume on startup. To run it in the background,
+add `-d`; view service status with `docker compose -f infrastructure/docker-compose.yml ps`
+and logs with `docker compose -f infrastructure/docker-compose.yml logs -f`.
+Stop the stack with `docker compose -f infrastructure/docker-compose.yml down`.
 
 ## Validation
 

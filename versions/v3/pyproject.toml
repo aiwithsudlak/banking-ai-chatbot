@@ -40,13 +40,6 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-ra"
 
-[tool.ruff]
-extend-exclude = [
-    "src/lala_chatbot_v3/__init__ copy.py",
-    "src/lala_chatbot_v3/rag copy",
-    "src/lala_chatbot_v3/schemas copy",
-]
-
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
